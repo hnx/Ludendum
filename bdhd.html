@@ -1,0 +1,985 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ludendum</title>
+<meta name="theme-color" content="#a8d12e">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #f2f6f1;
+    --muted: #b7cbbd;
+    --rule: #f2f6f1;
+    --paper: #004225;
+    --jet: #000000;
+    --serif: "Cormorant Garamond", "Iowan Old Style", Georgia, "Times New Roman", serif;
+    --sans: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  html { background: var(--paper); }
+  body {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--serif);
+    font-weight: 300;
+    line-height: 1.5;
+  }
+
+  /* Header */
+  header {
+    border-bottom: 1px solid var(--rule);
+    padding: 16px 20px 14px;
+    text-align: center;
+  }
+  header h1 {
+    font-weight: 300;
+    font-size: clamp(1.3rem, 3.5vw, 1.75rem);
+    line-height: 1;
+    letter-spacing: 0.4em;
+    text-indent: 0.4em;
+  }
+
+  /* Main fills all remaining height */
+  main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 16px 24px;
+  }
+
+  /* Accordions: permanently open, not closable */
+  .accordion {
+    border-top: 1px solid var(--rule);
+    border-bottom: 1px solid var(--rule);
+  }
+  .accordion-title {
+    padding: 11px 2px;
+    font-size: 1rem;
+    font-weight: 300;
+    letter-spacing: 0.1em;
+  }
+  .accordion-content { padding: 0 0 14px; }
+  main .accordion { flex: 1; display: flex; flex-direction: column; }
+  main .accordion-content { flex: 1; display: flex; flex-direction: column; }
+
+  /* Identity box + swiper */
+  .identity-box {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    border: 1px solid var(--ink);
+    background: var(--paper);
+  }
+  .track {
+    flex: 1;
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-behavior: smooth;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  .track::-webkit-scrollbar { display: none; }
+  .slide {
+    flex: 0 0 100%;
+    scroll-snap-align: center;
+    min-height: 150px;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+  }
+  .slide h2 {
+    font-weight: 300;
+    font-size: clamp(1.3rem, 3.5vw, 1.8rem);
+    line-height: 1.1;
+    letter-spacing: 0.22em;
+    text-indent: 0.22em;
+    margin-bottom: 8px;
+  }
+  .slide p {
+    max-width: 52ch;
+    color: var(--muted);
+    font-size: 0.9rem;
+    font-weight: 400;
+  }
+  .controls {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-top: 1px solid var(--ink);
+  }
+  .nav-btn {
+    width: 40px;
+    height: 32px;
+    background: none;
+    border: 0;
+    color: var(--ink);
+    font-family: var(--sans);
+    font-weight: 300;
+    font-size: 0.8rem;
+    cursor: pointer;
+    transition: background 0.2s ease, color 0.2s ease;
+  }
+  .nav-btn.prev { border-right: 1px solid var(--ink); }
+  .nav-btn.next { border-left: 1px solid var(--ink); }
+  .nav-btn:hover:not(:disabled) { background: var(--ink); color: var(--paper); }
+  .nav-btn:disabled { opacity: 0.25; cursor: default; }
+  .counter {
+    font-family: var(--sans);
+    font-weight: 300;
+    font-size: 0.65rem;
+    color: var(--ink);
+    letter-spacing: 0.2em;
+  }
+  .nav-btn:focus-visible,
+  footer a:focus-visible { outline: 1px solid #999; outline-offset: 4px; }
+
+  /* Footer: always visible, never collapsible */
+  footer {
+    background: var(--jet);
+    color: #ffffff;
+    padding: 20px 24px 14px;
+  }
+  .footer-inner { max-width: 960px; margin: 0 auto; }
+  .footer-brand {
+    font-size: 1rem;
+    font-weight: 300;
+    letter-spacing: 0.34em;
+    margin-bottom: 10px;
+  }
+  .footer-nav { list-style: none; display: flex; flex-direction: row; flex-wrap: wrap; gap: 6px 24px; }
+  footer a {
+    color: #d8d8d8;
+    text-decoration: none;
+    font-family: var(--sans);
+    font-weight: 300;
+    font-size: 0.7rem;
+    letter-spacing: 0.1em;
+  }
+  footer a:hover { color: #ffffff; text-decoration: underline; text-underline-offset: 5px; text-decoration-thickness: 1px; }
+
+  /* Connect accordion (footer) */
+  footer .accordion {
+    margin-top: 18px;
+    border-color: #ffffff;
+  }
+  footer .accordion-content { padding-bottom: 14px; }
+
+  .table-wrap { overflow-x: auto; }
+  .table-wrap + .table-wrap { margin-top: 16px; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: var(--sans);
+    font-weight: 300;
+    font-size: 0.72rem;
+    letter-spacing: 0.05em;
+  }
+  caption {
+    caption-side: top;
+    text-align: left;
+    padding: 0 0 8px;
+    font-family: var(--serif);
+    font-size: 0.95rem;
+    font-weight: 300;
+    letter-spacing: 0.08em;
+    color: #ffffff;
+  }
+  th, td {
+    width: 50%;
+    padding: 6px 12px;
+    text-align: left;
+    border: 1px solid #5a5a5a;
+    color: #d8d8d8;
+    height: 30px;
+  }
+  th {
+    color: #ffffff;
+    font-weight: 400;
+    letter-spacing: 0.12em;
+    border-color: #ffffff;
+  }
+
+  .copyright {
+    margin-top: 14px;
+    padding-top: 10px;
+    border-top: 1px solid #333;
+    font-family: var(--sans);
+    font-weight: 300;
+    font-size: 0.65rem;
+    color: #a0a0a0;
+    letter-spacing: 0.08em;
+  }
+
+  @media (max-width: 560px) {
+    main { padding: 12px 16px; }
+    .slide { padding: 18px 12px; }
+    th, td { padding: 6px 8px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .track { scroll-behavior: auto; }
+  }
+  header h1 a { color: inherit; text-decoration: none; }
+  main[hidden] { display: none; }
+  .slide > .slide-btn {
+    flex: 1 1 auto;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: none;
+    border: 0;
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
+  }
+  .slide-btn:hover h2 { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 10px; }
+  .slide-btn:focus-visible { outline: 1px solid #c9d8cd; outline-offset: -8px; }
+
+  /* Full-screen embed */
+  .embed {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: flex;
+    flex-direction: column;
+    background: #000;
+  }
+  .embed[hidden] { display: none; }
+  .embed-bar {
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 38px;
+    padding: 0 6px 0 16px;
+    background: #000;
+    border-bottom: 1px solid #444;
+    color: #fff;
+  }
+  .embed-title {
+    font-size: 0.95rem;
+    font-weight: 300;
+    letter-spacing: 0.2em;
+  }
+  .embed-actions { display: flex; align-items: center; }
+  .icon-btn {
+    width: 34px;
+    height: 34px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: none;
+    border: 0;
+    color: #fff;
+    cursor: pointer;
+    text-decoration: none;
+    transition: background 0.2s ease, color 0.2s ease;
+  }
+  .icon-btn:hover { background: #fff; color: #000; }
+  .icon-btn:focus-visible { outline: 1px solid #999; outline-offset: -4px; }
+  .icon-btn svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1; }
+  .embed iframe { flex: 1; width: 100%; border: 0; background: #fff; }
+  body.embed-open { overflow: hidden; }
+
+  /* About page */
+  .about { padding: 0; }
+  .about-title { font-size: 1rem; font-weight: 300; letter-spacing: 0.1em; padding: 11px 2px; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
+  .about-body { padding: 14px 2px 4px; }
+  .about-body p { font-size: 0.95rem; font-weight: 400; margin-bottom: 10px; max-width: 70ch; }
+  .about-body a, .roster a { color: var(--ink); text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
+  .about-body a:hover, .roster a:hover { color: var(--muted); }
+  .roster { margin: 14px 2px 0; border: 1px solid var(--ink); background: var(--paper); }
+  .roster .track { flex: none; }
+  .roster-slide { flex: 0 0 100%; scroll-snap-align: center; padding: 14px 16px; min-width: 0; }
+  .roster table { font-size: 0.74rem; }
+  .roster caption { color: var(--ink); padding-bottom: 10px; font-size: 0.95rem; }
+  .roster th, .roster td { border-color: var(--muted); color: var(--ink); }
+  .roster th { border-color: var(--ink); }
+  .roster .table-wrap { overflow-x: visible; }
+  @media (max-width: 560px) { .roster-slide { padding: 12px 10px; } }
+
+  /* Ludendum wordmark: formally playful letter animation */
+  .wordmark { position: relative; display: inline-block; padding-bottom: 10px; }
+  .wordmark .ch {
+    display: inline-block;
+    animation:
+      ch-in 1.1s cubic-bezier(0.22, 1.4, 0.36, 1) backwards,
+      ch-wave 7s ease-in-out infinite;
+    animation-delay:
+      calc(var(--i) * 85ms + 150ms),
+      calc(var(--i) * 110ms + 2.6s);
+    transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1), color 0.4s ease;
+    transition-delay: calc(var(--i) * 35ms);
+  }
+  @keyframes ch-in {
+    0%   { opacity: 0; transform: translateY(0.45em) rotate(-7deg) scale(0.92); filter: blur(4px); }
+    55%  { opacity: 1; filter: blur(0); }
+    100% { opacity: 1; transform: none; filter: blur(0); }
+  }
+  /* a soft ripple that runs through the letters every few seconds */
+  @keyframes ch-wave {
+    8%  { transform: translateY(-0.14em) rotate(-3deg); color: #c9d8cd; }
+    16% { transform: translateY(0.02em); }
+  }
+  /* fine rule that draws itself beneath the wordmark */
+  .wordmark::after {
+    content: "";
+    position: absolute;
+    left: 0.4em; right: 0; bottom: 0;
+    height: 1px;
+    background: var(--ink);
+    opacity: 0.6;
+    transform-origin: center;
+    animation: rule-draw 1.2s cubic-bezier(0.65, 0, 0.35, 1) 0.9s backwards;
+  }
+  @keyframes rule-draw { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+  .wordmark:hover .ch, .wordmark:focus-visible .ch {
+    transform: translateY(-0.09em) rotate(-2deg);
+    color: #c9d8cd;
+  }
+  .wordmark:active .ch { transform: translateY(0.02em); }
+  @media (prefers-reduced-motion: reduce) {
+    .wordmark .ch {
+      animation: ch-fade 1.2s ease-out backwards;
+      animation-delay: calc(var(--i) * 120ms + 150ms);
+      transition: color 0.4s ease;
+    }
+    .wordmark::after { animation: rule-fade 1.2s ease-out 1s backwards; }
+    .wordmark:hover .ch, .wordmark:focus-visible .ch { transform: none; }
+  }
+  @keyframes ch-fade { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes rule-fade { from { opacity: 0; } to { opacity: 0.6; } }
+
+  /* Text is always selectable and copyable */
+  html, body, body * {
+    -webkit-user-select: text;
+    user-select: text;
+    -webkit-touch-callout: default;
+  }
+  .nav-btn, .icon-btn, .nav-btn *, .icon-btn * {
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  .slide > .slide-btn { text-align: center; }
+
+  /* Popup windows (footer pages) */
+  .modal {
+    position: fixed;
+    inset: 0;
+    z-index: 90;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    background: rgba(0, 0, 0, 0.65);
+  }
+  .modal[hidden] { display: none; }
+  .modal-window {
+    width: 100%;
+    max-width: 640px;
+    max-height: calc(100vh - 32px);
+    display: flex;
+    flex-direction: column;
+    background: var(--paper);
+    border: 1px solid var(--ink);
+  }
+  .modal-bar {
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 38px;
+    padding: 0 3px 0 16px;
+    border-bottom: 1px solid var(--ink);
+  }
+  .modal-title { font-size: 1rem; font-weight: 300; letter-spacing: 0.12em; }
+  .modal-bar .icon-btn { color: var(--ink); }
+  .modal-bar .icon-btn:hover { background: var(--ink); color: var(--paper); }
+  .modal-content { flex: 1; overflow-y: auto; padding: 4px 16px 16px; min-height: 120px; }
+  .modal-page[hidden] { display: none; }
+  .modal .roster { margin: 14px 0 0; }
+
+  /* Back button (separate pages) */
+  header { position: relative; }
+  .back-btn {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 34px;
+    height: 34px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--ink);
+    border: 1px solid var(--ink);
+    text-decoration: none;
+    -webkit-user-select: none;
+    user-select: none;
+    transition: background 0.2s ease, color 0.2s ease;
+  }
+  .back-btn[hidden] { display: none; }
+  .back-btn:hover { background: var(--ink); color: var(--paper); }
+  .back-btn:focus-visible { outline: 1px solid #c9d8cd; outline-offset: 3px; }
+  .back-btn svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1; }
+</style>
+<style>
+:root{--line:rgba(242,246,241,.28);--cell:28px;--ease:cubic-bezier(.16,1,.3,1)}
+body{background:var(--paper) linear-gradient(rgba(255,255,255,.045) 1px,transparent 1px) 0 0/var(--cell) var(--cell);position:relative}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(255,255,255,.045) 1px,transparent 1px) 50% 0/var(--cell) var(--cell)}
+header,main,.footer-inner{position:relative;width:100%;max-width:960px;margin:0 auto}
+header{padding:24px 56px;border:1px solid var(--line);border-top:0}
+main{padding:16px}
+main .accordion{border:1px solid var(--line);background:var(--paper)}
+main .accordion-title{padding:12px 16px;border-bottom:1px solid var(--line)}
+main .accordion-content{padding:0}
+main .identity-box{border:0;background:transparent}
+main .controls{display:none}
+main .track{display:flex;min-height:300px;cursor:grab}
+main .track.drag{cursor:grabbing;scroll-snap-type:none;scroll-behavior:auto}
+main .slide{flex:0 0 100%;padding:0}
+.id-head{display:flex;align-items:stretch;justify-content:space-between;border-bottom:1px solid var(--line)}
+main .id-head .accordion-title{border:0}
+.search-btn{flex:none;width:48px;display:flex;align-items:center;justify-content:center;background:none;border:0;border-left:1px solid var(--line);color:var(--ink);cursor:pointer}
+.search-btn[aria-expanded=true],.search-btn:hover{background:var(--ink);color:var(--paper)}
+.search-btn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.4}
+.search-box{width:100%;padding:12px 16px;background:transparent;border:0;border-bottom:1px solid var(--line);border-radius:0;color:var(--ink);font:400 16px var(--sans)}
+.search-box::placeholder{color:var(--muted)}
+.search-box[hidden],.no-match[hidden],main .slide[hidden]{display:none}
+.no-match{padding:48px 16px;text-align:center}
+.slide>.slide-btn{position:relative;z-index:0;transition:color .4s}
+.slide-btn::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--ink);transform:scaleY(0);transform-origin:bottom;transition:transform .5s var(--ease)}
+.slide-btn::after{content:"↗";position:absolute;top:12px;right:16px;font:300 1.3rem var(--sans);transition:transform .4s var(--ease)}
+.slide-btn:hover,.slide-btn:focus-visible{color:var(--paper)}
+.slide-btn:hover::before,.slide-btn:focus-visible::before{transform:none}
+.slide-btn:hover::after{transform:translate(4px,-4px)}
+.slide-btn:hover h2{text-decoration:none}
+.slide-btn p{color:inherit}
+.slide-btn h2{font-size:clamp(2.4rem,10vw,4rem)}
+footer{position:relative;padding:0 16px 16px}
+.footer-inner{border:1px solid #444}
+.footer-brand{margin:0;padding:14px 16px;border-bottom:1px solid #444}
+.footer-nav{display:grid;grid-template-columns:repeat(2,1fr);gap:1px;background:#444}
+.footer-nav li{background:#000}
+footer .footer-nav a{display:flex;justify-content:space-between;padding:14px 16px;transition:background .3s,color .3s,padding .3s var(--ease)}
+footer .footer-nav a:hover,footer .footer-nav a:focus-visible{background:var(--paper);text-decoration:none;padding-left:22px}
+footer .accordion{margin:0;border:0;border-top:1px solid #444}
+footer .accordion-title{padding:12px 16px;border-bottom:1px solid #444}
+footer .accordion-content{display:grid;gap:16px;padding:16px}
+footer .table-wrap+.table-wrap{margin:0}
+th,td{overflow-wrap:anywhere}
+tbody tr{transition:background .3s}tbody tr:hover{background:var(--paper)}
+.copyright{margin:0;padding:14px 16px;border-top:1px solid #444}
+.modal-window{animation:open .55s var(--ease);box-shadow:8px 8px 0 #000}
+@keyframes open{from{clip-path:inset(50% 0)}to{clip-path:inset(0)}}
+.embed{animation:open .6s var(--ease)}
+@media(min-width:700px){
+ .footer-nav{grid-template-columns:repeat(3,1fr)}
+ footer .accordion-content{grid-template-columns:1.4fr 1fr;align-items:start}
+}
+@media(prefers-reduced-motion:reduce){main .slide,.modal-window,.embed{animation:none}*,*::before,*::after{transition:none!important}}
+</style>
+<style>
+:root{--paper:#4cbb4a;--ink:#08240d;--rule:#08240d;--muted:#0f3a17;--line:rgba(8,36,13,.45);--pop:#1f7a32}
+body{background-image:linear-gradient(rgba(255,255,255,.16) 1px,transparent 1px)}
+body::before{background-image:linear-gradient(90deg,rgba(255,255,255,.16) 1px,transparent 1px)}
+header{border-top:6px solid var(--pop)}
+main .slide:first-child{background:var(--pop);color:#fffbe8}
+.slide-btn::before{background:var(--ink)}
+.slide-btn:hover,.slide-btn:focus-visible{color:#fff8dc}
+.slide-btn:focus-visible{outline-color:#fff8dc}
+.wordmark .ch{font-weight:400}
+.wordmark:hover .ch,.wordmark:focus-visible .ch{color:var(--pop)}
+@keyframes ch-wave{8%{transform:translateY(-.14em) rotate(-3deg);color:var(--pop)}16%{transform:translateY(.02em)}}
+footer{background:var(--ink)}
+.footer-inner,footer .accordion,footer .accordion-title,.footer-brand,.copyright{border-color:#3f8f4a}
+.footer-nav{background:#3f8f4a}
+.footer-nav li{background:var(--ink)}
+footer .footer-nav a:hover,footer .footer-nav a:focus-visible,footer tbody tr:hover{background:var(--pop);color:#fff}
+.modal-window{box-shadow:8px 8px 0 var(--pop)}
+</style>
+<style>
+:root{--paper:#a8d12e;--ink:#1d2a04;--rule:#1d2a04;--muted:#2c3d07;--line:rgba(29,42,4,.45);--pop:#8cb81f;--grass:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22160%22%20height%3D%22160%22%3E%3Cpath%20d%3D%22M93%20147q-3%20-6%20-1%20-8M67%20154q2%20-6%201%20-12M4%2080q1%20-6%20-0%20-9M72%2093q2%20-6%204%20-9M101%2021q3%20-6%20-1%20-8M96%2082q2%20-6%206%20-10M77%2025q1%20-6%203%20-10M111%2088q3%20-6%200%20-9M135%2089q-1%20-6%20-3%20-10M35%2046q-1%20-6%20-0%20-12M116%2037q-3%20-6%201%20-10M88%2031q2%20-6%203%20-8M120%2033q2%20-6%20-3%20-9M132%20142q0%20-6%200%20-8M70%2039q2%20-6%20-4%20-9M99%2030q-1%20-6%200%20-10M16%2079q2%20-6%205%20-10M129%2087q1%20-6%205%20-12M42%2095q2%20-6%20-4%20-8M71%2023q-0%20-6%20-3%20-9M158%20135q1%20-6%206%20-10M67%2065q1%20-6%20-6%20-10M18%20148q3%20-6%20-5%20-9M112%2025q2%20-6%20-4%20-12M43%2014q2%20-6%20-5%20-11M146%20104q0%20-6%20-3%20-8M26%2019q3%20-6%202%20-10M9%2031q1%20-6%205%20-10M32%2087q-2%20-6%204%20-9M119%2082q2%20-6%20-3%20-11M131%2087q1%20-6%20-3%20-12M78%2016q3%20-6%202%20-10M120%20136q3%20-6%20-4%20-8M118%2049q-1%20-6%206%20-10M106%20106q-2%20-6%20-3%20-10M66%20103q1%20-6%20-3%20-8M63%2037q-3%20-6%200%20-11M129%2042q1%20-6%20-1%20-10M130%20155q-3%20-6%203%20-12M76%2099q-3%20-6%205%20-12M14%20127q2%20-6%20-3%20-12M103%2057q1%20-6%200%20-10M36%20101q0%20-6%206%20-9M51%20136q-0%20-6%20-3%20-9M104%2024q1%20-6%205%20-9M47%20137q-2%20-6%206%20-9M131%2046q-1%20-6%205%20-8M100%20102q-0%20-6%205%20-8M95%20148q-2%20-6%206%20-9M18%2024q-1%20-6%20-4%20-12M71%2028q-1%20-6%20-2%20-12M20%20155q-1%20-6%203%20-9M123%2018q-0%20-6%204%20-8M114%2078q-2%20-6%20-0%20-12M16%2082q2%20-6%205%20-8M47%2030q1%20-6%204%20-9M12%2088q-0%20-6%20-3%20-11M141%2073q2%20-6%206%20-9M32%20120q3%20-6%20-1%20-9M148%20121q-2%20-6%20-3%20-10M48%20136q3%20-6%20-0%20-8M155%20133q-3%20-6%201%20-11M6%20136q-1%20-6%20-1%20-11M71%2077q-3%20-6%206%20-10M7%20106q3%20-6%20-2%20-11M79%20154q1%20-6%203%20-9M143%2032q1%20-6%20-5%20-8M40%20146q-3%20-6%20-6%20-9M25%20147q-3%20-6%201%20-12M98%2087q-1%20-6%20-5%20-12M125%20118q-1%20-6%20-1%20-12M13%20109q-2%20-6%20-5%20-9M42%20107q-2%20-6%200%20-9M145%20137q3%20-6%203%20-9M141%2061q-1%20-6%204%20-12M22%20107q1%20-6%203%20-8M146%20152q-2%20-6%20-4%20-8M66%2077q-1%20-6%202%20-10M35%20140q0%20-6%20-3%20-10M84%2055q-3%20-6%20-0%20-10M92%2036q3%20-6%20-3%20-9M124%2098q-1%20-6%202%20-11M31%2034q2%20-6%203%20-10M31%20106q-1%20-6%205%20-10M143%2061q-1%20-6%20-0%20-12M6%2092q1%20-6%205%20-9M74%2036q2%20-6%202%20-10M90%2045q-1%20-6%202%20-11M75%20128q-1%20-6%20-1%20-9M68%2040q2%20-6%204%20-9%22%20stroke%3D%22%236f9a14%22%20stroke-width%3D%221.6%22%20stroke-linecap%3D%22round%22%20fill%3D%22none%22%20opacity%3D%22.6%22/%3E%3Cpath%20d%3D%22M152%2097q-3%20-6%20-3%20-10M90%20104q1%20-6%20-1%20-9M94%2079q-2%20-6%20-4%20-11M13%2056q2%20-6%203%20-9M157%2029q-2%20-6%20-2%20-12M104%20159q-1%20-6%20-1%20-11M46%20121q-1%20-6%204%20-8M66%2065q3%20-6%20-4%20-9M37%2047q2%20-6%20-4%20-9M117%20158q-0%20-6%20-4%20-10M10%20122q1%20-6%204%20-10M70%2015q0%20-6%20-2%20-12M6%20127q2%20-6%204%20-11M108%20152q-2%20-6%205%20-10M11%20140q-3%20-6%206%20-10M9%20110q2%20-6%202%20-9M39%2055q-2%20-6%20-3%20-8M35%2039q-1%20-6%20-0%20-10M94%2070q-1%20-6%20-3%20-10M122%20119q-2%20-6%203%20-11M5%2032q3%20-6%20-1%20-10M37%20108q-0%20-6%20-1%20-10M113%2054q-0%20-6%20-5%20-12M32%20157q-3%20-6%20-0%20-11M155%2079q-1%20-6%205%20-12M116%2074q-1%20-6%204%20-8M58%2075q2%20-6%20-3%20-8M30%2067q2%20-6%204%20-11M148%2031q-1%20-6%20-3%20-9M118%20109q1%20-6%20-2%20-10M88%2079q3%20-6%20-1%20-9M31%2025q0%20-6%20-2%20-9M84%2068q2%20-6%20-0%20-10M43%2049q1%20-6%20-1%20-9M84%2081q-2%20-6%20-5%20-9M122%2027q0%20-6%201%20-10M154%20116q-3%20-6%20-4%20-12M5%2062q-1%20-6%20-1%20-8M8%2021q-0%20-6%203%20-9M31%2066q-3%20-6%20-1%20-11M17%20118q3%20-6%20-1%20-9M69%2085q-2%20-6%204%20-11M45%2052q1%20-6%20-4%20-9M54%2019q-3%20-6%203%20-12M130%20133q1%20-6%20-4%20-9M66%2054q-0%20-6%20-5%20-11M148%2028q2%20-6%204%20-11M126%2045q1%20-6%20-4%20-10M124%20108q0%20-6%20-1%20-11M71%20104q2%20-6%204%20-10M11%2065q-2%20-6%20-1%20-10M13%20123q1%20-6%203%20-8M133%20102q-2%20-6%205%20-9M99%2047q-3%20-6%20-4%20-9M150%20113q-2%20-6%203%20-8M85%20106q3%20-6%20-1%20-10M110%20145q3%20-6%202%20-10M128%2051q0%20-6%20-2%20-11M120%2045q1%20-6%20-1%20-10M128%20117q-2%20-6%202%20-11M125%2071q3%20-6%20-5%20-11M17%20149q3%20-6%202%20-8M3%2050q-3%20-6%203%20-12M123%20101q2%20-6%201%20-8M127%2039q1%20-6%205%20-10M150%20125q2%20-6%202%20-11M100%2065q3%20-6%205%20-11M68%20108q-2%20-6%20-3%20-12M2%20138q1%20-6%200%20-11M103%2079q-1%20-6%202%20-12M73%20104q0%20-6%202%20-11M56%20137q0%20-6%203%20-10M57%2020q-1%20-6%20-5%20-8M131%2081q2%20-6%202%20-11M105%2059q-0%20-6%202%20-11M58%20149q-3%20-6%204%20-12M125%2033q1%20-6%20-6%20-8M152%20109q1%20-6%201%20-11%22%20stroke%3D%22%23d9f26a%22%20stroke-width%3D%221.6%22%20stroke-linecap%3D%22round%22%20fill%3D%22none%22%20opacity%3D%22.6%22/%3E%3Cpath%20d%3D%22M52%2034q-3%20-6%204%20-8M15%2075q-2%20-6%20-3%20-11M21%2074q-2%20-6%20-2%20-11M29%2098q-2%20-6%20-5%20-11M50%20115q-0%20-6%204%20-8M15%2052q1%20-6%20-5%20-11M23%2091q0%20-6%205%20-11M82%20103q1%20-6%20-1%20-11M152%20113q-1%20-6%20-1%20-8M96%2027q-2%20-6%20-5%20-9M4%20141q-1%20-6%202%20-12M87%2016q-1%20-6%202%20-8M80%20106q2%20-6%206%20-11M129%20133q2%20-6%20-4%20-10M55%20132q3%20-6%205%20-9M98%2012q-1%20-6%202%20-11M19%2070q2%20-6%20-0%20-9M126%2061q-1%20-6%20-1%20-12M105%20103q3%20-6%202%20-9M47%2048q-1%20-6%201%20-11M125%2028q-3%20-6%20-4%20-8M98%2087q-2%20-6%20-3%20-10M20%20127q1%20-6%20-2%20-9M22%2081q3%20-6%20-1%20-10M33%2078q-2%20-6%20-2%20-8M40%2014q0%20-6%206%20-10M39%2078q2%20-6%20-1%20-10M134%2070q-1%20-6%20-3%20-9M32%20143q1%20-6%20-1%20-9M58%2061q-1%20-6%20-6%20-12M85%20123q2%20-6%203%20-10M7%20136q1%20-6%203%20-11M22%2090q0%20-6%204%20-8M110%20130q1%20-6%202%20-9M8%2015q1%20-6%20-0%20-8M128%20123q2%20-6%20-5%20-10M109%20126q1%20-6%20-4%20-10M53%20108q-1%20-6%201%20-8M10%2052q-2%20-6%20-3%20-10M12%2025q0%20-6%205%20-9M146%20151q-2%20-6%20-5%20-12M58%20114q1%20-6%204%20-9M84%20113q1%20-6%204%20-12M119%2017q1%20-6%204%20-12M129%2025q-0%20-6%20-2%20-12M31%2021q-1%20-6%20-3%20-12M99%2051q1%20-6%205%20-9M115%20100q3%20-6%20-5%20-11M132%20126q-2%20-6%204%20-10M125%20100q-2%20-6%203%20-9M10%2017q0%20-6%20-4%20-10M17%2023q-2%20-6%20-5%20-10M38%2092q2%20-6%203%20-9M39%2035q-2%20-6%20-5%20-9M39%2090q2%20-6%202%20-12M151%2028q1%20-6%20-2%20-8M33%20130q-0%20-6%20-1%20-11M106%2035q-2%20-6%20-4%20-11M18%2025q2%20-6%20-0%20-9M2%2094q2%20-6%20-1%20-10M148%2069q1%20-6%204%20-9M90%2018q-2%20-6%20-2%20-9M11%20103q2%20-6%20-4%20-12M131%2033q3%20-6%20-0%20-10M71%2038q3%20-6%20-2%20-10M50%20155q3%20-6%205%20-11M91%2057q-1%20-6%20-3%20-10M94%2042q2%20-6%20-4%20-8M143%20100q-0%20-6%205%20-11M23%2042q1%20-6%202%20-10M6%2062q3%20-6%205%20-9M8%20106q-0%20-6%203%20-10M157%20137q-0%20-6%204%20-11M137%2077q-2%20-6%205%20-11M63%2099q2%20-6%20-4%20-8M94%2066q2%20-6%20-5%20-11M152%20147q-2%20-6%203%20-11M76%2032q-2%20-6%20-2%20-10M80%2068q-2%20-6%20-0%20-10M121%20123q-3%20-6%201%20-10M139%2079q1%20-6%20-4%20-10M81%2052q2%20-6%201%20-11M156%20119q0%20-6%20-4%20-9M30%20156q3%20-6%20-4%20-11M74%2033q1%20-6%20-6%20-9M136%20116q1%20-6%20-1%20-9M116%20142q1%20-6%204%20-11M39%2071q1%20-6%20-3%20-10M102%20135q-1%20-6%203%20-10M158%2039q2%20-6%20-5%20-12M146%20105q-1%20-6%20-3%20-9M119%20151q3%20-6%206%20-12%22%20stroke%3D%22%2385b31c%22%20stroke-width%3D%221.6%22%20stroke-linecap%3D%22round%22%20fill%3D%22none%22%20opacity%3D%22.6%22/%3E%3C/svg%3E")}
+html,body,footer,main .accordion,main .slide,.footer-nav li,.modal-window{background-color:var(--paper);background-image:var(--grass)}
+body::before{display:none}
+main .slide:first-child{background-color:var(--pop);color:var(--ink)}
+.slide-btn:hover,.slide-btn:focus-visible{color:#eaff8f}
+.slide-btn:focus-visible{outline-color:#eaff8f}
+.footer-nav{background:var(--line)}
+footer,footer a,footer caption,footer th,footer td,.copyright{color:var(--ink)}
+footer a:hover{color:var(--ink)}
+footer th,footer td{border-color:var(--line)}
+.footer-inner,footer .accordion,footer .accordion-title,.footer-brand,.copyright{border-color:var(--line)}
+footer .footer-nav a:hover,footer .footer-nav a:focus-visible,footer tbody tr:hover{background:#d9f26a;color:var(--ink)}
+.modal-window{box-shadow:8px 8px 0 var(--ink)}
+</style>
+<style>
+@media (prefers-reduced-motion:no-preference){
+.wordmark .ch{transform-origin:50% 100%;animation:ch-in 1.1s cubic-bezier(.22,1.4,.36,1) backwards,idle-sway 3.2s ease-in-out infinite;animation-delay:calc(var(--i)*85ms + 150ms),calc(var(--i)*160ms + 1.9s)}
+}
+@keyframes idle-sway{0%,100%{transform:none}50%{transform:translateY(-.09em) rotate(2.5deg)}}
+</style>
+<link href="https://fonts.googleapis.com/css2?family=Finger+Paint&family=Patrick+Hand&display=swap" rel="stylesheet">
+<style>
+:root{--serif:"Patrick Hand",cursive;--sans:"Patrick Hand",cursive;--wob:22px 34px 20px 30px/30px 20px 34px 22px}
+body{font-weight:400;font-size:17px}
+body::before{content:"";display:block;position:fixed;inset:0;z-index:200;pointer-events:none;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22180%22%20height%3D%22180%22%3E%3Cfilter%20id%3D%22n%22%3E%3CfeTurbulence%20type%3D%22fractalNoise%22%20baseFrequency%3D%22.7%22%20numOctaves%3D%222%22%20stitchTiles%3D%22stitch%22/%3E%3CfeColorMatrix%20values%3D%220%200%200%200%201%200%200%200%200%201%200%200%200%200%20.85%200%200%200%203%20-1.6%22/%3E%3C/filter%3E%3Crect%20width%3D%22180%22%20height%3D%22180%22%20filter%3D%22url%28%23n%29%22/%3E%3C/svg%3E");opacity:.55}
+header h1,.slide h2,.accordion-title,main .id-head .accordion-title,.footer-brand,caption,.modal-title,.embed-title{font-family:"Finger Paint",cursive;font-weight:400;letter-spacing:.02em;text-indent:0}
+header h1{font-size:clamp(2rem,9vw,3.4rem)}
+header{border:0;margin-top:12px}
+header::after,main .accordion::after,.footer-inner::after{content:"";position:absolute;inset:0;border:6px solid var(--ink);border-radius:var(--wob);filter:url(#crayon);pointer-events:none}
+header::after{inset:0 10px}
+.wordmark::after{height:6px;border-radius:9px;filter:url(#crayon);opacity:1}
+main .accordion{position:relative;border:0;border-radius:var(--wob);overflow:hidden;padding:6px}
+.footer-inner{border:0;border-radius:var(--wob);overflow:hidden;padding:6px}
+.id-head,.search-box{border-bottom:4px solid var(--ink)}
+.search-btn{border-left:4px solid var(--ink)}
+main .slide:first-child{background-image:repeating-linear-gradient(-38deg,transparent 0 7px,rgba(255,255,170,.28) 7px 10px,transparent 10px 13px,rgba(40,70,0,.16) 13px 15px),var(--grass)}
+.slide h2{font-size:clamp(2.6rem,12vw,4.4rem)}
+.slide p{font-size:1.15rem}
+.footer-nav{gap:8px;background:none;padding:8px}
+.footer-nav li{border:3px solid var(--ink);border-radius:var(--wob)}
+footer a{font-size:1rem}
+footer .accordion,footer .accordion-title,.footer-brand,.copyright{border-width:3px;border-color:var(--ink)}
+table,.roster table{font-size:1rem}
+footer th,footer td,.roster th,.roster td{border:2px solid var(--ink)}
+.copyright{font-size:.9rem}
+.modal-window,.roster,.back-btn,.nav-btn{border:5px solid var(--ink);border-radius:var(--wob)}
+</style>
+<style>main .accordion+.accordion{margin-top:16px}.slide h2.long{font-size:clamp(1.8rem,8vw,3rem);padding:0 16px;max-width:100%}</style>
+<style>.roster th[colspan],.roster td[colspan]{text-align:center;vertical-align:middle}</style>
+<style>.members{margin:0;padding:10px}.members th,.members td{width:33.33%;padding:8px;text-align:center}.members td.admin{color:#a40000;font-weight:700}</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="crayon" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".35" numOctaves="3" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="7"/></filter></svg>
+
+
+<header>
+  <a class="back-btn" id="back-btn" href="#" aria-label="Back to home" title="Back" hidden>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4M10 6l-6 6 6 6"/></svg>
+  </a>
+  <h1><a href="#" class="wordmark" aria-label="Ludendum">Ludendum</a></h1>
+</header>
+
+<main id="view-home">
+  <section class="accordion" aria-labelledby="identities-title">
+    <div class="id-head">
+      <h2 class="accordion-title" id="identities-title">Identities Under Ludendum</h2>
+      <button type="button" class="search-btn" id="search-btn" aria-label="Search identities" aria-expanded="false" aria-controls="search-box"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></button>
+    </div>
+    <input type="search" class="search-box" id="search-box" placeholder="Search names" aria-label="Search identity names" autocomplete="off" hidden>
+    <div class="accordion-content">
+      <div class="identity-box" aria-roledescription="carousel" aria-label="Identities">
+        <div class="track" id="track" tabindex="0">
+          <article class="slide" aria-label="fojjor">
+            <div role="button" tabindex="0" class="slide-btn" id="open-fojjor" aria-haspopup="dialog">
+              <h2>fojjor</h2>
+              <p>Indie Game Productions</p>
+            </div>
+          </article>
+          <article class="slide" aria-label="Blank"></article>
+          <article class="slide" aria-label="Blank"></article>
+        </div>
+        <p class="no-match" id="no-match" role="status" hidden>No identity found. Try another name.</p>
+        <div class="controls">
+          <button class="nav-btn prev" id="prev" aria-label="Previous identity">&lt;</button>
+          <span class="counter" id="counter" aria-live="polite">1 of 3</span>
+          <button class="nav-btn next" id="next" aria-label="Next identity">&gt;</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="accordion" aria-labelledby="identities-title-2">
+    <div class="id-head">
+      <h2 class="accordion-title" id="identities-title-2">Explore Franchises Under Us</h2>
+      <button type="button" class="search-btn" id="search-btn-2" aria-label="Search franchises" aria-expanded="false" aria-controls="search-box-2"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></button>
+    </div>
+    <input type="search" class="search-box" id="search-box-2" placeholder="Search names" aria-label="Search franchise names" autocomplete="off" hidden>
+    <div class="accordion-content">
+      <div class="identity-box" aria-roledescription="carousel" aria-label="Identities">
+        <div class="track" id="track-2" tabindex="0">
+          <article class="slide" aria-label="Unsettling Experiences"><h2 class="long">Unsettling Experiences</h2></article>
+          <article class="slide" aria-label="Blank"></article>
+          <article class="slide" aria-label="Blank"></article>
+        </div>
+        <p class="no-match" id="no-match-2" role="status" hidden>No identity found. Try another name.</p>
+        
+      </div>
+    </div>
+  </section>
+</main>
+
+
+<main id="view-store" hidden></main>
+<main id="view-inactive" hidden><div class="roster members"><div class="table-wrap"><table><caption>Inactive Members &amp; Their Roles</caption><thead><tr><th scope="col">Member</th><th scope="col">Role</th><th scope="col">Documents</th></tr></thead></table></div></div></main>
+<main id="view-active" hidden><div class="roster members"><div class="table-wrap"><table><caption>Active Members &amp; Their Roles</caption><thead><tr><th scope="col">Member</th><th scope="col">Role</th><th scope="col">Documents</th></tr></thead><tbody><tr><td><a href="https://hnx.github.io/ZuskyTo" target="_blank" rel="noopener">ZuskyTo</a></td><td class="admin">Administrator</td><td></td></tr></tbody></table></div></div></main>
+
+<footer>
+  <div class="footer-inner">
+    <div class="footer-brand">Ludendum</div>
+    <nav aria-label="Footer">
+      <ul class="footer-nav">
+        <li><a href="#about">About</a></li>
+        <li><a href="#updates">Updates</a></li>
+        <li><a href="#account">Account</a></li>
+        <li><a href="#privacy-policy">Privacy &amp; Policy</a></li>
+        <li><a href="#properties">Properties</a></li>
+        <li><a href="#Ludendum_Store">Ludendum Store</a></li>
+      </ul>
+    </nav>
+
+    <section class="accordion" aria-labelledby="connect-title">
+      <h2 class="accordion-title" id="connect-title">Connect</h2>
+      <div class="accordion-content">
+        <div class="table-wrap">
+          <table>
+            <caption>Digital Media Identifiers</caption>
+            <thead>
+              <tr><th scope="col">Platform</th><th scope="col">Account</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>x.com</td><td><a href="https://x.com/ludendum">x.com/ludendum</a></td></tr>
+              <tr><td>youtube.com</td><td><a href="https://youtube.com/@ludendum">youtube.com/@ludendum</a></td></tr>
+              <tr><td>instagram.com</td><td><a href="https://instagram.com/ludendum">instagram.com/ludendum</a></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <caption>Contact Us</caption>
+            <thead>
+              <tr><th scope="col">Purpose</th><th scope="col">ID</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>General Inquiries</td><td></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <p class="copyright">&copy; Ludendum 2026&ndash;2027. All rights reserved.</p>
+  </div>
+</footer>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" hidden>
+  <div class="modal-window">
+    <div class="modal-bar">
+      <span class="modal-title" id="modal-title"></span>
+      <button type="button" class="icon-btn" id="modal-close" aria-label="Close" title="Close">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>
+      </button>
+    </div>
+    <div class="modal-content">
+      <div class="modal-page" data-page="about" hidden>
+        <div class="about-body">
+      <p>Ludendum Studio develops games and related content.</p>
+      <p>We participate in various aspects of game development and may also distribute games through different identities and publishing labels.</p>
+      <p>Wholly owned by <a href="https://hnx.github.io/Boolnis" target="_blank" rel="noopener">Boolnis</a></p></div>
+        <div class="roster identity-box" aria-roledescription="carousel" aria-label="Core members">
+      <div class="track" id="roster-track">
+        <div class="roster-slide" aria-label="Active core members">
+          <div class="table-wrap">
+            <table>
+              <caption>Active Core Members &amp; Their Roles</caption>
+              <thead><tr><th scope="col" colspan="2">Members &amp; Roles</th></tr></thead>
+              <tbody>
+                <tr><td colspan="2"><a href="#ActiveMembers">Active Members</a></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="roster-slide" aria-label="Inactive core members">
+          <div class="table-wrap">
+            <table>
+              <caption>Inactive Core Members &amp; Their Roles</caption>
+              <thead><tr><th scope="col" colspan="2">Members &amp; Roles</th></tr></thead>
+              <tbody>
+                <tr><td colspan="2"><a href="#InactiveMembers">Inactive Members</a></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+      <div class="controls">
+        <button class="nav-btn prev" id="roster-prev" aria-label="Previous table">&lt;</button>
+        <span class="counter" id="roster-counter" aria-live="polite">1 of 2</span>
+        <button class="nav-btn next" id="roster-next" aria-label="Next table">&gt;</button>
+      </div>
+    </div>
+      </div>
+      <div class="modal-page" data-page="updates" hidden></div>
+      <div class="modal-page" data-page="account" hidden></div>
+      <div class="modal-page" data-page="privacy-policy" hidden></div>
+      <div class="modal-page" data-page="properties" hidden></div>
+    </div>
+  </div>
+</div>
+
+<div class="embed" id="embed" role="dialog" aria-modal="true" aria-label="fojjor" hidden>
+  <div class="embed-bar">
+    <span class="embed-title">fojjor</span>
+    <div class="embed-actions">
+      <a class="icon-btn" href="https://hnx.github.io/fojjor" target="_blank" rel="noopener" aria-label="Go to website" title="Go to website">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17M14 6l6 6-6 6"/></svg>
+      </a>
+      <button type="button" class="icon-btn" id="embed-close" aria-label="Close" title="Close">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>
+      </button>
+    </div>
+  </div>
+  <iframe id="embed-frame" title="fojjor" allow="fullscreen; autoplay; gamepad" allowfullscreen></iframe>
+</div>
+
+<script>
+  // Ludendum wordmark: split into letters for the animation
+  (function () {
+    var w = document.querySelector('.wordmark');
+    var t = w.textContent;
+    w.textContent = '';
+    for (var k = 0; k < t.length; k++) {
+      var sp = document.createElement('span');
+      sp.className = 'ch';
+      sp.setAttribute('aria-hidden', 'true');
+      sp.style.setProperty('--i', k);
+      sp.textContent = t.charAt(k);
+      w.appendChild(sp);
+    }
+  })();
+
+  // Swipeable identities
+  var track = document.getElementById('track');
+  var prev = document.getElementById('prev');
+  var next = document.getElementById('next');
+  var counter = document.getElementById('counter');
+  var total = track.children.length;
+
+  function index() { return Math.round(track.scrollLeft / track.clientWidth); }
+  function update() {
+    var i = index();
+    counter.textContent = (i + 1) + ' of ' + total;
+    prev.disabled = i <= 0;
+    next.disabled = i >= total - 1;
+  }
+  function go(i) {
+    i = Math.max(0, Math.min(total - 1, i));
+    track.scrollTo({ left: i * track.clientWidth });
+  }
+  prev.addEventListener('click', function () { go(index() - 1); });
+  next.addEventListener('click', function () { go(index() + 1); });
+  track.addEventListener('scroll', update, { passive: true });
+  window.addEventListener('resize', update);
+  update();
+
+  // Swipeable roster tables (About)
+  var rTrack = document.getElementById('roster-track');
+  var rPrev = document.getElementById('roster-prev');
+  var rNext = document.getElementById('roster-next');
+  var rCounter = document.getElementById('roster-counter');
+  var rTotal = rTrack.children.length;
+  function rIndex() { return rTrack.clientWidth ? Math.round(rTrack.scrollLeft / rTrack.clientWidth) : 0; }
+  function updateRoster() {
+    var i = rIndex();
+    rCounter.textContent = (i + 1) + ' of ' + rTotal;
+    rPrev.disabled = i <= 0;
+    rNext.disabled = i >= rTotal - 1;
+  }
+  function rGo(i) {
+    i = Math.max(0, Math.min(rTotal - 1, i));
+    rTrack.scrollTo({ left: i * rTrack.clientWidth });
+  }
+  rPrev.addEventListener('click', function () { rGo(rIndex() - 1); });
+  rNext.addEventListener('click', function () { rGo(rIndex() + 1); });
+  rTrack.addEventListener('scroll', updateRoster, { passive: true });
+  window.addEventListener('resize', updateRoster);
+
+  // Footer pages open as popup windows, closable only with the X button
+  var titles = {
+    about: 'About', updates: 'Updates', account: 'Account',
+    'privacy-policy': 'Privacy & Policy', properties: 'Properties'
+  };
+  var modal = document.getElementById('modal');
+  var modalTitle = document.getElementById('modal-title');
+  var modalClose = document.getElementById('modal-close');
+  var modalPages = modal.querySelectorAll('.modal-page');
+  var lastFocus = null;
+
+  function openModal(key) {
+    lastFocus = document.activeElement;
+    modalTitle.textContent = titles[key];
+    for (var i = 0; i < modalPages.length; i++) {
+      modalPages[i].hidden = modalPages[i].getAttribute('data-page') !== key;
+    }
+    modal.hidden = false;
+    document.body.classList.add('embed-open');
+    modal.querySelector('.modal-content').scrollTop = 0;
+    updateRoster();
+    modalClose.focus();
+  }
+  function closeModal() {
+    modal.hidden = true;
+    document.body.classList.remove('embed-open');
+    var hk = location.hash.replace('#', '');
+    if (Object.prototype.hasOwnProperty.call(titles, hk)) history.replaceState(null, '', location.pathname + location.search);
+    if (lastFocus && lastFocus.focus) lastFocus.focus();
+  }
+  modalClose.addEventListener('click', closeModal);
+
+  var links = document.querySelectorAll('.footer-nav a');
+  for (var j = 0; j < links.length; j++) {
+    links[j].addEventListener('click', function (e) {
+      var key = this.getAttribute('href').replace('#', '');
+      if (!Object.prototype.hasOwnProperty.call(titles, key)) return;
+      e.preventDefault();
+      openModal(key);
+    });
+  }
+
+  // Keep keyboard focus inside the popup; Escape and outside clicks do nothing
+  document.addEventListener('keydown', function (e) {
+    if (modal.hidden) return;
+    if (e.key === 'Escape') { e.preventDefault(); return; }
+    if (e.key !== 'Tab') return;
+    var f = modal.querySelectorAll('button, a[href]');
+    var first = f[0], last = f[f.length - 1];
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  });
+
+  var startKey = location.hash.replace('#', '');
+  if (Object.prototype.hasOwnProperty.call(titles, startKey)) openModal(startKey);
+
+  // Separate hash page: #Ludendum_Store (blank for now)
+  var home = document.getElementById('view-home');
+  var storeView = document.getElementById('view-store');
+  var backBtn = document.getElementById('back-btn');
+  function route(key) {
+    // use the tapped page name directly, so it works even if the viewer won't change the URL
+    var hk = (typeof key === 'string' ? key : location.hash).replace('#', '').toLowerCase();
+    var isStore = hk === 'ludendum_store';
+    var isInactive = hk === 'inactivemembers';
+    var isActive = hk === 'activemembers';
+    if ((isInactive || isActive) && !modal.hidden) closeModal();
+    document.getElementById('view-active').hidden = !isActive;
+    document.getElementById('view-inactive').hidden = !isInactive;
+    home.hidden = isStore || isInactive || isActive;
+    storeView.hidden = !isStore;
+    backBtn.hidden = !(isStore || isInactive || isActive);
+    document.title = isStore ? 'Ludendum Store | Ludendum' : isInactive ? 'Inactive Members | Ludendum' : isActive ? 'Active Members | Ludendum' : 'Ludendum';
+    document.querySelector('footer').hidden = isInactive || isActive;
+    window.scrollTo(0, 0);
+    update();
+  }
+  window.addEventListener('hashchange', route);
+  route();
+
+  // fojjor full-screen embed
+  var embed = document.getElementById('embed');
+  var frame = document.getElementById('embed-frame');
+  var openBtn = document.getElementById('open-fojjor');
+  var closeBtn = document.getElementById('embed-close');
+  function openEmbed() {
+    frame.src = 'https://hnx.github.io/fojjor';
+    embed.hidden = false;
+    document.body.classList.add('embed-open');
+    closeBtn.focus();
+  }
+  function closeEmbed() {
+    embed.hidden = true;
+    frame.src = 'about:blank';
+    document.body.classList.remove('embed-open');
+    openBtn.focus();
+  }
+  openBtn.addEventListener('click', function () {
+    var sel = window.getSelection && window.getSelection().toString();
+    if (sel) return; // the person was selecting text, not opening
+    openEmbed();
+  });
+  openBtn.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openEmbed(); }
+  });
+  closeBtn.addEventListener('click', closeEmbed);
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && !embed.hidden) closeEmbed();
+  });
+</script>
+<script>
+[].forEach.call(document.querySelectorAll('main .accordion'),function(sec){
+  var t=sec.querySelector('.track'),btn=sec.querySelector('.search-btn'),box=sec.querySelector('.search-box'),none=sec.querySelector('.no-match');
+  function filter(){
+    var q=box.value.trim().toLowerCase(),n=0;
+    [].forEach.call(t.children,function(s){var ok=!q||s.getAttribute('aria-label')!=='Blank'&&s.getAttribute('aria-label').toLowerCase().indexOf(q)>-1;s.hidden=!ok;if(ok)n++;});
+    t.scrollLeft=0;none.hidden=n>0;t.style.display=n?'':'none';
+  }
+  btn.addEventListener('click',function(){
+    var open=box.hidden;box.hidden=!open;btn.setAttribute('aria-expanded',open);
+    if(open)box.focus();else{box.value='';filter();}
+  });
+  box.addEventListener('input',filter);
+  t.addEventListener('keydown',function(e){
+    if(e.key==='ArrowRight')t.scrollBy({left:t.clientWidth});
+    if(e.key==='ArrowLeft')t.scrollBy({left:-t.clientWidth});
+  });
+  // mouse drag to swipe (touch swipes natively)
+  var x=null,from=0,moved=0;
+  t.addEventListener('mousedown',function(e){e.preventDefault();x=e.clientX;from=t.scrollLeft;moved=0;t.classList.add('drag');});
+  addEventListener('mousemove',function(e){if(x===null)return;moved=e.clientX-x;t.scrollLeft=from-moved;});
+  addEventListener('mouseup',function(){
+    if(x===null)return;x=null;t.classList.remove('drag');
+    var w=t.clientWidth,i=Math.round(from/w)+(moved<-50?1:moved>50?-1:0);
+    t.scrollTo({left:i*w,behavior:'smooth'});
+  });
+  t.addEventListener('click',function(e){if(Math.abs(moved)>5){e.stopPropagation();e.preventDefault();moved=0;}},true);
+});
+</script>
+<style>.roster td[colspan] a{display:block;padding:10px}</style>
+<script>
+// member links: always switch the URL to the # page, even where a viewer intercepts anchor clicks
+[].forEach.call(document.querySelectorAll('.roster td a[href^="#"]'),function(a){
+  a.addEventListener('click',function(e){e.preventDefault();var to=a.getAttribute('href');closeModal();
+    try{history.pushState(null,'',to);}catch(err){}
+    route(to);});
+});
+document.getElementById('back-btn').addEventListener('click',function(e){
+  e.preventDefault();try{history.pushState(null,'',location.pathname+location.search);}catch(err){}route('');
+});
+addEventListener('popstate',function(){route();});
+</script>
+<style>
+html,body,body *{-webkit-user-select:none!important;user-select:none!important;-webkit-touch-callout:none!important}
+:is(a[href^="https://hnx.github.io/ZuskyTo"],a[href^="https://hnx.github.io/Boolnis"],a[href^="https://x.com/"],a[href^="https://youtube.com/@"],a[href^="https://instagram.com/"],#open-fojjor h2,.search-box){-webkit-user-select:text!important;user-select:text!important;-webkit-touch-callout:default!important}
+</style>
+<script>
+(function(){
+  var ok='a[href^="https://hnx.github.io/ZuskyTo"],a[href^="https://hnx.github.io/Boolnis"],a[href^="https://x.com/"],a[href^="https://youtube.com/@"],a[href^="https://instagram.com/"],#open-fojjor h2,.search-box';
+  function allowed(n){var e=n&&(n.nodeType===1?n:n.parentElement);return !!(e&&e.closest(ok));}
+  ['copy','cut','contextmenu','dragstart'].forEach(function(type){
+    document.addEventListener(type,function(ev){
+      var sel=getSelection();
+      var good=allowed(ev.target)||((type==='copy'||type==='cut')&&sel.toString()&&allowed(sel.anchorNode)&&allowed(sel.focusNode));
+      if(!good)ev.preventDefault();
+    });
+  });
+  // let a mouse select the fojjor name instead of starting a swipe
+  var name=document.querySelector('#open-fojjor h2');
+  name.addEventListener('mousedown',function(e){e.stopPropagation();});
+})();
+</script>
+</body>
+</html>
